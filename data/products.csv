@@ -1,0 +1,6 @@
+﻿product_id,sku,name,category,brand,price
+p1,SKU-001,iPhone 15,Electronics,Apple,999.0
+p2,SKU-002,iPhone 15 Pro,Electronics,Apple,1299.0
+p3,SKU-003,Galaxy S24,Electronics,Samsung,899.0
+p4,SKU-004,Office Chair,Furniture,ErgoHome,199.0
+p5,SKU-005,Wireless Charger,Electronics,Anker,39.0

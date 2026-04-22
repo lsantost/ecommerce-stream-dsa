@@ -1,0 +1,10 @@
+benchmark_mode,structure_name,dataset_size,phase,mean_ms,std_ms,repetitions,operations_per_rep,memory_bytes,avg_absolute_error,avg_relative_error
+fast,count_min_sketch,1000,update,4.0775,0.0242,5,1000,40400,,
+fast,python_dict,1000,update,0.0315,0.0029,5,1000,16823,,
+fast,count_min_sketch,1000,error,0.0,0.0,1,170,40400,0,0.0
+fast,count_min_sketch,5000,update,20.6733,0.036,5,5000,40400,,
+fast,python_dict,5000,update,0.1453,0.004,5,5000,49266,,
+fast,count_min_sketch,5000,error,0.0,0.0,1,454,40400,0.004405,0.00085
+fast,count_min_sketch,10000,update,41.1852,0.0809,5,10000,40400,,
+fast,python_dict,10000,update,0.2929,0.0038,5,10000,52546,,
+fast,count_min_sketch,10000,error,0.0,0.0,1,495,40400,0.012121,0.003752
