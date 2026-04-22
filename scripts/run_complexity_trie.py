@@ -95,7 +95,11 @@ def plot_results(
 
 
 def main() -> None:
-    sizes = [1_000, 10_000, 100_000]
+    '''sizes = [1_000, 10_000, 100_000]
+    repetitions = 100
+    queries_per_rep = 200'''
+
+    sizes = [1_000, 5_000, 10_000]
     repetitions = 100
     queries_per_rep = 200
 

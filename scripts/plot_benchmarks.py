@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPORTS_DIR = PROJECT_ROOT / "reports" / "figures"
 
-BENCHMARK_MODE = "fast"  # change to: "fast", "final", or "heavy"
+BENCHMARK_MODE = "final"  # change to: "fast", "final", or "heavy"
 
 
 def read_csv_rows(path: Path) -> list[dict[str, str]]:

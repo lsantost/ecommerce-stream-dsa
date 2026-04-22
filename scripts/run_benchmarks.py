@@ -19,7 +19,7 @@ from ecommerce_stream.experiments.benchmark_indexes import run_index_benchmarks
 from ecommerce_stream.experiments.benchmark_trie import run_trie_benchmarks
 
 
-BENCHMARK_MODE = "fast"  # change to: "fast", "final", or "heavy"
+BENCHMARK_MODE = "final"  # change to: "fast", "final", or "heavy"
 
 
 def get_benchmark_config(mode: str) -> dict[str, int | list[int] | list[float] | float]:
