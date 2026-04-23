@@ -19,7 +19,7 @@ from ecommerce_stream.experiments.benchmark_indexes import run_index_benchmarks
 from ecommerce_stream.experiments.benchmark_trie import run_trie_benchmarks
 
 
-BENCHMARK_MODE = "final"  # change to: "fast", "final", or "heavy"
+BENCHMARK_MODE = "heavy"  # change to: "fast", "final", or "heavy"
 
 
 def get_benchmark_config(mode: str) -> dict[str, int | list[int] | list[float] | float]:
@@ -27,7 +27,10 @@ def get_benchmark_config(mode: str) -> dict[str, int | list[int] | list[float] |
 
     if mode == "fast":
         return {
-            "sizes": [1_000, 5_000, 10_000],
+            "index_sizes": [1_000, 5_000, 10_000],
+            "trie_sizes": [1_000, 5_000, 10_000],
+            "bloom_sizes": [1_000, 5_000, 10_000],
+            "cms_sizes": [1_000, 5_000, 10_000],
             "index_lookups_per_run": 300,
             "trie_queries_per_run": 100,
             "bloom_query_count": 500,
@@ -44,7 +47,10 @@ def get_benchmark_config(mode: str) -> dict[str, int | list[int] | list[float] |
 
     if mode == "final":
         return {
-            "sizes": [1_000, 10_000, 50_000],
+            "index_sizes": [1_000, 10_000, 100_000, 1_000_000],
+            "trie_sizes": [1_000, 5_000, 10_000],
+            "bloom_sizes": [1_000, 10_000, 100_000, 1_000_000],
+            "cms_sizes": [1_000, 10_000, 100_000, 1_000_000],
             "index_lookups_per_run": 1_000,
             "trie_queries_per_run": 200,
             "bloom_query_count": 1_000,
@@ -53,26 +59,33 @@ def get_benchmark_config(mode: str) -> dict[str, int | list[int] | list[float] |
             "bloom_false_positive_target": 0.01,
             "cms_width": 2000,
             "cms_depth": 5,
-            "bloom_param_dataset_size": 50_000,
+            "bloom_param_dataset_size": 1_000_000,
             "bloom_param_targets": [0.1, 0.05, 0.01, 0.001],
-            "cms_param_dataset_size": 50_000,
+            "cms_param_dataset_size": 1_000_000,
             "cms_param_widths": [500, 1000, 2000, 4000],
         }
 
     if mode == "heavy":
+        # Modo de escala extendida:
+        # - 10M para index/bloom/cms
+        # - 100K para trie
+        # - presupuesto experimental ajustado para que siga siendo ejecutable
         return {
-            "sizes": [1_000, 10_000, 100_000],
+            "index_sizes": [1_000, 10_000, 100_000, 1_000_000, 10_000_000],
+            "trie_sizes": [1_000, 10_000, 50_000, 100_000],
+            "bloom_sizes": [1_000, 10_000, 100_000, 1_000_000, 10_000_000],
+            "cms_sizes": [1_000, 10_000, 100_000, 1_000_000, 10_000_000],
             "index_lookups_per_run": 1_000,
-            "trie_queries_per_run": 500,
+            "trie_queries_per_run": 100,
             "bloom_query_count": 2_000,
             "cms_distinct_keys": 2000,
-            "repetitions": 20,
+            "repetitions": 10,
             "bloom_false_positive_target": 0.01,
             "cms_width": 4000,
             "cms_depth": 5,
-            "bloom_param_dataset_size": 100_000,
+            "bloom_param_dataset_size": 10_000_000,
             "bloom_param_targets": [0.1, 0.05, 0.01, 0.001],
-            "cms_param_dataset_size": 100_000,
+            "cms_param_dataset_size": 10_000_000,
             "cms_param_widths": [500, 1000, 2000, 4000],
         }
 
@@ -91,7 +104,11 @@ def write_results_csv(output_path: Path, rows: list[dict[str, object]], fieldnam
 def main() -> None:
     config = get_benchmark_config(BENCHMARK_MODE)
 
-    sizes = config["sizes"]
+    index_sizes = list(config["index_sizes"])
+    trie_sizes = list(config["trie_sizes"])
+    bloom_sizes = list(config["bloom_sizes"])
+    cms_sizes = list(config["cms_sizes"])
+
     index_lookups_per_run = int(config["index_lookups_per_run"])
     trie_queries_per_run = int(config["trie_queries_per_run"])
     bloom_query_count = int(config["bloom_query_count"])
@@ -107,18 +124,23 @@ def main() -> None:
 
     print("\n=== BENCHMARK CONFIG ===")
     print(f"Mode: {BENCHMARK_MODE}")
-    print(f"Sizes: {sizes}")
+    print(f"Index sizes: {index_sizes}")
+    print(f"Trie sizes: {trie_sizes}")
+    print(f"Bloom sizes: {bloom_sizes}")
+    print(f"CMS sizes: {cms_sizes}")
     print(f"Index lookups/run: {index_lookups_per_run}")
     print(f"Trie queries/run: {trie_queries_per_run}")
     print(f"Bloom query count: {bloom_query_count}")
     print(f"CMS distinct keys: {cms_distinct_keys}")
     print(f"Repetitions: {repetitions}")
+    print(f"Bloom FP target: {bloom_false_positive_target}")
+    print(f"CMS width/depth: {cms_width}/{cms_depth}")
 
     # ---------------- INDEX ----------------
     print("\n=== RUNNING INDEX BENCHMARKS ===")
     t0 = time.perf_counter()
     index_results = run_index_benchmarks(
-        sizes=sizes,
+        sizes=index_sizes,
         lookups_per_run=index_lookups_per_run,
         repetitions=repetitions,
         seed=42,
@@ -127,7 +149,7 @@ def main() -> None:
 
     index_rows = []
     for result in index_results:
-        index_rows.append({
+        row = {
             "benchmark_mode": BENCHMARK_MODE,
             "structure_name": result.structure_name,
             "dataset_size": result.dataset_size,
@@ -135,7 +157,9 @@ def main() -> None:
             "std_ms": round(result.std_ms, 4),
             "repetitions": result.repetitions,
             "lookups_per_rep": result.lookups_per_rep,
-        })
+        }
+        index_rows.append(row)
+        print(row)
 
     write_results_csv(
         PROJECT_ROOT / "reports" / "figures" / f"benchmark_indexes_{BENCHMARK_MODE}.csv",
@@ -147,7 +171,7 @@ def main() -> None:
     print("\n=== RUNNING TRIE BENCHMARKS ===")
     t0 = time.perf_counter()
     trie_results = run_trie_benchmarks(
-        sizes=sizes,
+        sizes=trie_sizes,
         queries_per_run=trie_queries_per_run,
         repetitions=repetitions,
         seed=42,
@@ -156,7 +180,7 @@ def main() -> None:
 
     trie_rows = []
     for result in trie_results:
-        trie_rows.append({
+        row = {
             "benchmark_mode": BENCHMARK_MODE,
             "structure_name": result.structure_name,
             "dataset_size": result.dataset_size,
@@ -164,7 +188,9 @@ def main() -> None:
             "std_ms": round(result.std_ms, 4),
             "repetitions": result.repetitions,
             "queries_per_rep": result.queries_per_rep,
-        })
+        }
+        trie_rows.append(row)
+        print(row)
 
     write_results_csv(
         PROJECT_ROOT / "reports" / "figures" / f"benchmark_trie_{BENCHMARK_MODE}.csv",
@@ -176,7 +202,7 @@ def main() -> None:
     print("\n=== RUNNING BLOOM BENCHMARKS ===")
     t0 = time.perf_counter()
     bloom_results = run_bloom_benchmarks(
-        sizes=sizes,
+        sizes=bloom_sizes,
         query_count=bloom_query_count,
         repetitions=repetitions,
         false_positive_target=bloom_false_positive_target,
@@ -185,7 +211,7 @@ def main() -> None:
 
     bloom_rows = []
     for result in bloom_results:
-        bloom_rows.append({
+        row = {
             "benchmark_mode": BENCHMARK_MODE,
             "structure_name": result.structure_name,
             "dataset_size": result.dataset_size,
@@ -196,7 +222,9 @@ def main() -> None:
             "operations_per_rep": result.operations_per_rep,
             "false_positive_rate": None if result.false_positive_rate is None else round(result.false_positive_rate, 6),
             "memory_bytes": result.memory_bytes,
-        })
+        }
+        bloom_rows.append(row)
+        print(row)
 
     write_results_csv(
         PROJECT_ROOT / "reports" / "figures" / f"benchmark_bloom_{BENCHMARK_MODE}.csv",
@@ -212,7 +240,7 @@ def main() -> None:
     print("\n=== RUNNING CMS BENCHMARKS ===")
     t0 = time.perf_counter()
     cms_results = run_cms_benchmarks(
-        sizes=sizes,
+        sizes=cms_sizes,
         repetitions=repetitions,
         distinct_keys=cms_distinct_keys,
         width=cms_width,
@@ -223,7 +251,7 @@ def main() -> None:
 
     cms_rows = []
     for result in cms_results:
-        cms_rows.append({
+        row = {
             "benchmark_mode": BENCHMARK_MODE,
             "structure_name": result.structure_name,
             "dataset_size": result.dataset_size,
@@ -235,7 +263,9 @@ def main() -> None:
             "memory_bytes": result.memory_bytes,
             "avg_absolute_error": None if result.avg_absolute_error is None else round(result.avg_absolute_error, 6),
             "avg_relative_error": None if result.avg_relative_error is None else round(result.avg_relative_error, 6),
-        })
+        }
+        cms_rows.append(row)
+        print(row)
 
     write_results_csv(
         PROJECT_ROOT / "reports" / "figures" / f"benchmark_cms_{BENCHMARK_MODE}.csv",
@@ -260,7 +290,7 @@ def main() -> None:
 
     bloom_param_rows = []
     for result in bloom_param_results:
-        bloom_param_rows.append({
+        row = {
             "benchmark_mode": BENCHMARK_MODE,
             "dataset_size": result.dataset_size,
             "false_positive_target": result.false_positive_target,
@@ -272,7 +302,8 @@ def main() -> None:
             "memory_bytes": result.memory_bytes,
             "num_bits": result.num_bits,
             "num_hashes": result.num_hashes,
-        })
+        }
+        bloom_param_rows.append(row)
 
     write_results_csv(
         PROJECT_ROOT / "reports" / "figures" / f"benchmark_bloom_params_{BENCHMARK_MODE}.csv",
@@ -299,7 +330,7 @@ def main() -> None:
 
     cms_param_rows = []
     for result in cms_param_results:
-        cms_param_rows.append({
+        row = {
             "benchmark_mode": BENCHMARK_MODE,
             "dataset_size": result.dataset_size,
             "distinct_keys": result.distinct_keys,
@@ -312,7 +343,8 @@ def main() -> None:
             "memory_bytes": result.memory_bytes,
             "avg_absolute_error": round(result.avg_absolute_error, 6),
             "avg_relative_error": round(result.avg_relative_error, 6),
-        })
+        }
+        cms_param_rows.append(row)
 
     write_results_csv(
         PROJECT_ROOT / "reports" / "figures" / f"benchmark_cms_params_{BENCHMARK_MODE}.csv",

@@ -1,0 +1,9 @@
+benchmark_mode,structure_name,dataset_size,mean_ms,std_ms,repetitions,queries_per_rep
+heavy,trie,1000,0.1123,0.0021,10,100
+heavy,naive_prefix_scan,1000,73.4773,5.0742,10,100
+heavy,trie,10000,0.1592,0.049,10,100
+heavy,naive_prefix_scan,10000,767.1399,18.0526,10,100
+heavy,trie,50000,0.125,0.0204,10,100
+heavy,naive_prefix_scan,50000,4138.3044,178.1952,10,100
+heavy,trie,100000,0.1242,0.0158,10,100
+heavy,naive_prefix_scan,100000,8058.2557,64.6252,10,100

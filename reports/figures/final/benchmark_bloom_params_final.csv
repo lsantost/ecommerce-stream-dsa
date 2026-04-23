@@ -1,0 +1,5 @@
+benchmark_mode,dataset_size,false_positive_target,mean_query_ms,std_query_ms,repetitions,queries_per_rep,measured_false_positive_rate,memory_bytes,num_bits,num_hashes
+final,1000000,0.1,2.4672,0.0411,10,1000,0.105,599067,4792530,3
+final,1000000,0.05,3.402,0.1291,10,1000,0.047,779404,6235225,4
+final,1000000,0.01,5.5392,0.277,10,1000,0.008,1198133,9585059,7
+final,1000000,0.001,7.6008,0.223,10,1000,0.002,1797199,14377588,10

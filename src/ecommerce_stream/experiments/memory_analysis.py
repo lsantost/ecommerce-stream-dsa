@@ -141,37 +141,46 @@ def measure_dict_count_memory(
 
 
 def run_memory_analysis(
-    sizes: list[int],
+    general_sizes: list[int],
+    extended_sizes: list[int],
     bloom_false_positive_rate: float = 0.01,
     cms_distinct_keys: int = 1000,
     cms_width: int = 2000,
     cms_depth: int = 5,
     seed: int = 42,
 ) -> list[MemoryAnalysisResult]:
+    """
+    Estrategia final recomendada:
+    - análisis general hasta 100K para estructuras tradicionales / exactas
+    - Bloom y CMS sí escalan hasta 1M porque allí el insight sí vale la pena
+    """
     results: list[MemoryAnalysisResult] = []
 
-    for size in sizes:
+    # Comparaciones generales: exact set y exact dict
+    for size in general_sizes:
+        results.append(measure_set_memory(dataset_size=size))
+        results.append(
+            measure_dict_count_memory(
+                dataset_size=size,
+                distinct_keys=cms_distinct_keys,
+                seed=seed,
+            )
+        )
+
+    # Comparaciones extendidas: Bloom y CMS
+    for size in extended_sizes:
         results.append(
             measure_bloom_memory(
                 dataset_size=size,
                 false_positive_rate=bloom_false_positive_rate,
             )
         )
-        results.append(measure_set_memory(dataset_size=size))
-
         results.append(
             measure_cms_memory(
                 dataset_size=size,
                 distinct_keys=cms_distinct_keys,
                 width=cms_width,
                 depth=cms_depth,
-                seed=seed,
-            )
-        )
-        results.append(
-            measure_dict_count_memory(
-                dataset_size=size,
-                distinct_keys=cms_distinct_keys,
                 seed=seed,
             )
         )

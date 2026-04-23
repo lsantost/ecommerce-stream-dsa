@@ -1,5 +1,0 @@
-benchmark_mode,dataset_size,distinct_keys,width,depth,mean_update_ms,std_update_ms,repetitions,operations_per_rep,memory_bytes,avg_absolute_error,avg_relative_error
-final,50000,1000,500,5,200.9228,0.5843,10,50000,20400,6.774,0.616222
-final,50000,1000,1000,5,200.6711,1.2564,10,50000,40400,0.898,0.083122
-final,50000,1000,2000,5,200.2849,1.3019,10,50000,80400,0.088,0.00675
-final,50000,1000,4000,5,199.3141,0.3348,10,50000,160400,0,0.0

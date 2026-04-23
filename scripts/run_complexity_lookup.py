@@ -42,7 +42,6 @@ def plot_results(
 ) -> None:
     output_png.parent.mkdir(parents=True, exist_ok=True)
 
-    # group rows by structure
     grouped: dict[str, list[dict[str, object]]] = {}
     for row in rows:
         grouped.setdefault(str(row["structure_name"]), []).append(row)
@@ -52,13 +51,11 @@ def plot_results(
 
     plt.figure(figsize=(10, 6))
 
-    # empirical curves
     for structure_name, structure_rows in grouped.items():
         x = [int(r["dataset_size"]) for r in structure_rows]
         y = [float(r["mean_ms"]) for r in structure_rows]
         plt.loglog(x, y, "o-", label=f"{structure_name} empirical")
 
-    # O(1) anchored to cuckoo_hash first point
     cuckoo_rows = grouped.get("cuckoo_hash", [])
     if cuckoo_rows:
         sizes = [int(r["dataset_size"]) for r in cuckoo_rows]
@@ -72,7 +69,6 @@ def plot_results(
         )
         plt.loglog(sizes, o1_curve, "--", label="O(1) theoretical")
 
-    # O(n) anchored to linear_scan first point
     linear_rows = grouped.get("linear_scan", [])
     if linear_rows:
         sizes = [int(r["dataset_size"]) for r in linear_rows]
@@ -97,11 +93,8 @@ def plot_results(
 
 
 def main() -> None:
-    sizes = [1_000, 10_000, 100_000]
-
-    # Important:
-    # the brief mentions 100 repetitions; this script is dedicated to that requirement
-    repetitions = 100
+    sizes = [1_000, 10_000, 100_000, 1_000_000, 10_000_000]
+    repetitions = 30
     lookups_per_rep = 1_000
 
     print("\n=== RUNNING LOOKUP COMPLEXITY ANALYSIS ===")

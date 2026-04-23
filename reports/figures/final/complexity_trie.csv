@@ -1,0 +1,7 @@
+structure_name,dataset_size,mean_ms,std_ms,repetitions,queries_per_rep
+trie,1000,0.223608,0.003336,100,200
+naive_prefix_scan,1000,137.148601,2.13026,100,200
+trie,5000,0.220209,0.003385,100,200
+naive_prefix_scan,5000,685.612781,5.710206,100,200
+trie,10000,0.218667,0.003138,100,200
+naive_prefix_scan,10000,1373.003801,8.374723,100,200

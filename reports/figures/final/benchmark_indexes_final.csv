@@ -1,0 +1,13 @@
+benchmark_mode,structure_name,dataset_size,mean_ms,std_ms,repetitions,lookups_per_rep
+final,cuckoo_hash,1000,1.1057,0.0298,10,1000
+final,python_dict,1000,0.0178,0.0004,10,1000
+final,linear_scan,1000,6.1657,0.0081,10,1000
+final,cuckoo_hash,10000,0.9468,0.0046,10,1000
+final,python_dict,10000,0.0243,0.0058,10,1000
+final,linear_scan,10000,58.8321,2.6078,10,1000
+final,cuckoo_hash,100000,1.0132,0.0561,10,1000
+final,python_dict,100000,0.0332,0.0232,10,1000
+final,linear_scan,100000,645.7797,9.1832,10,1000
+final,cuckoo_hash,1000000,0.9791,0.0959,10,1000
+final,python_dict,1000000,0.0564,0.0648,10,1000
+final,linear_scan,1000000,8602.1187,421.3515,10,1000

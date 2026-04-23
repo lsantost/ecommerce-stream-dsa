@@ -1,0 +1,17 @@
+benchmark_mode,structure_name,dataset_size,phase,mean_ms,std_ms,repetitions,operations_per_rep,false_positive_rate,memory_bytes
+final,bloom_filter,1000,insert,5.9519,0.0899,10,1000,,1199
+final,python_set,1000,insert,0.0196,0.0043,10,1000,,81874
+final,bloom_filter,1000,query,5.3996,0.0641,10,1000,0.01,1199
+final,python_set,1000,query,0.0152,0.005,10,1000,0.0,81874
+final,bloom_filter,10000,insert,57.4286,0.2178,10,10000,,11982
+final,python_set,10000,insert,0.305,0.0328,10,10000,,1023394
+final,bloom_filter,10000,query,5.3482,0.0853,10,1000,0.006,11982
+final,python_set,10000,query,0.0144,0.0064,10,1000,0.0,1023394
+final,bloom_filter,100000,insert,573.7968,1.3867,10,100000,,119814
+final,python_set,100000,insert,4.0048,0.4802,10,100000,,9283410
+final,bloom_filter,100000,query,5.3461,0.0224,10,1000,0.001,119814
+final,python_set,100000,query,0.0167,0.0078,10,1000,0.0,9283410
+final,bloom_filter,1000000,insert,5835.7954,85.4009,10,1000000,,1198133
+final,python_set,1000000,insert,56.0718,3.4182,10,1000000,,85443538
+final,bloom_filter,1000000,query,5.3499,0.0392,10,1000,0.008,1198133
+final,python_set,1000000,query,0.0278,0.0325,10,1000,0.0,85443538

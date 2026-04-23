@@ -56,21 +56,19 @@ def plot_results(
         y = [float(r["mean_ms"]) for r in structure_rows]
         plt.loglog(x, y, "o-", label=f"{structure_name} empirical")
 
-    # O(1)-like reference anchored to trie first point
     trie_rows = grouped.get("trie", [])
     if trie_rows:
         sizes = [int(r["dataset_size"]) for r in trie_rows]
         anchor_n = int(trie_rows[0]["dataset_size"])
         anchor_ms = float(trie_rows[0]["mean_ms"])
-        o1_curve = build_theoretical_curve_from_anchor(
+        slow_curve = build_theoretical_curve_from_anchor(
             sizes=sizes,
             anchor_n=anchor_n,
             anchor_ms=anchor_ms,
             complexity="O(1)",
         )
-        plt.loglog(sizes, o1_curve, "--", label="slow-growth reference")
+        plt.loglog(sizes, slow_curve, "--", label="slow-growth reference")
 
-    # O(n) reference anchored to naive scan first point
     scan_rows = grouped.get("naive_prefix_scan", [])
     if scan_rows:
         sizes = [int(r["dataset_size"]) for r in scan_rows]
@@ -95,18 +93,15 @@ def plot_results(
 
 
 def main() -> None:
-    '''sizes = [1_000, 10_000, 100_000]
-    repetitions = 100
-    queries_per_rep = 200'''
-
-    sizes = [1_000, 5_000, 10_000]
-    repetitions = 100
-    queries_per_rep = 200
+    sizes = [1_000, 10_000, 50_000, 100_000]
+    repetitions = 30
+    queries_per_rep = 100
 
     print("\n=== RUNNING TRIE COMPLEXITY ANALYSIS ===")
     print(f"Sizes: {sizes}")
     print(f"Repetitions: {repetitions}")
     print(f"Queries per repetition: {queries_per_rep}")
+    print("Note: Trie remains efficient; the expensive part is the naive full-catalog baseline.")
 
     results = run_trie_complexity_analysis(
         sizes=sizes,

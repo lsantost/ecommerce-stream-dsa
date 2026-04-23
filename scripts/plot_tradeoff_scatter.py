@@ -2,14 +2,13 @@ from __future__ import annotations
 
 from pathlib import Path
 import csv
-import sys
 
 import matplotlib.pyplot as plt
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPORTS_DIR = PROJECT_ROOT / "reports" / "figures"
 
-BENCHMARK_MODE = "final"  # change if needed
+BENCHMARK_MODE = "heavy"  # change if needed
 
 
 def read_csv_rows(path: Path) -> list[dict[str, str]]:
@@ -25,13 +24,13 @@ def build_bloom_tradeoff_rows() -> list[dict[str, object]]:
     benchmark_rows = read_csv_rows(REPORTS_DIR / f"benchmark_bloom_{BENCHMARK_MODE}.csv")
     memory_rows = read_csv_rows(REPORTS_DIR / "memory_analysis.csv")
 
-    # Benchmark: query phase only
+    # benchmark: query phase only
     benchmark_rows = [
         row for row in benchmark_rows
         if row["phase"] == "query"
     ]
 
-    # Memory: membership scenario only
+    # memory: membership scenario only
     memory_rows = [
         row for row in memory_rows
         if row["scenario"] == "membership"
@@ -62,13 +61,13 @@ def build_cms_tradeoff_rows() -> list[dict[str, object]]:
     benchmark_rows = read_csv_rows(REPORTS_DIR / f"benchmark_cms_{BENCHMARK_MODE}.csv")
     memory_rows = read_csv_rows(REPORTS_DIR / "memory_analysis.csv")
 
-    # Benchmark: update phase only
+    # benchmark: update phase only
     benchmark_rows = [
         row for row in benchmark_rows
         if row["phase"] == "update"
     ]
 
-    # Memory: frequency counting scenario only
+    # memory: frequency counting scenario only
     memory_rows = [
         row for row in memory_rows
         if row["scenario"] == "frequency_counting"
@@ -110,6 +109,8 @@ def plot_tradeoff_scatter(
         grouped.setdefault(str(row["structure_name"]), []).append(row)
 
     for structure_name, structure_rows in grouped.items():
+        structure_rows.sort(key=lambda r: int(r["dataset_size"]))
+
         x = [float(r["peak_bytes"]) for r in structure_rows]
         y = [float(r["time_ms"]) for r in structure_rows]
 

@@ -1,7 +1,0 @@
-benchmark_mode,structure_name,dataset_size,mean_ms,std_ms,repetitions,queries_per_rep
-fast,trie,1000,0.1191,0.0033,5,100
-fast,naive_prefix_scan,1000,69.5597,0.2555,5,100
-fast,trie,5000,0.1172,0.0048,5,100
-fast,naive_prefix_scan,5000,355.0743,2.4522,5,100
-fast,trie,10000,0.119,0.005,5,100
-fast,naive_prefix_scan,10000,721.6645,14.1872,5,100

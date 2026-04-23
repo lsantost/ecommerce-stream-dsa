@@ -32,15 +32,10 @@ def write_results_csv(output_path: Path, rows: list[dict[str, object]]) -> None:
         writer.writerows(rows)
 
 
-def plot_scenario(
-    rows: list[dict[str, object]],
-    scenario: str,
-    output_png: Path,
-    title: str,
-) -> None:
+def plot_bloom_vs_set(rows: list[dict[str, object]], output_png: Path) -> None:
     output_png.parent.mkdir(parents=True, exist_ok=True)
 
-    filtered = [row for row in rows if row["scenario"] == scenario]
+    filtered = [row for row in rows if row["scenario"] == "membership"]
 
     grouped: dict[str, list[dict[str, object]]] = {}
     for row in filtered:
@@ -60,7 +55,38 @@ def plot_scenario(
     plt.yscale("log")
     plt.xlabel("Dataset size (n)")
     plt.ylabel("Peak memory (bytes)")
-    plt.title(title)
+    plt.title("Memory Analysis: Bloom Filter vs Python Set")
+    plt.legend()
+    plt.grid(True, which="both", linestyle="--", alpha=0.5)
+    plt.tight_layout()
+    plt.savefig(output_png, dpi=200)
+    plt.close()
+
+
+def plot_cms_vs_dict(rows: list[dict[str, object]], output_png: Path) -> None:
+    output_png.parent.mkdir(parents=True, exist_ok=True)
+
+    filtered = [row for row in rows if row["scenario"] == "frequency_counting"]
+
+    grouped: dict[str, list[dict[str, object]]] = {}
+    for row in filtered:
+        grouped.setdefault(str(row["structure_name"]), []).append(row)
+
+    for structure_rows in grouped.values():
+        structure_rows.sort(key=lambda r: int(r["dataset_size"]))
+
+    plt.figure(figsize=(10, 6))
+
+    for structure_name, structure_rows in grouped.items():
+        x = [int(r["dataset_size"]) for r in structure_rows]
+        y = [int(r["peak_bytes"]) for r in structure_rows]
+        plt.plot(x, y, marker="o", label=structure_name)
+
+    plt.xscale("log")
+    plt.yscale("log")
+    plt.xlabel("Dataset size (n)")
+    plt.ylabel("Peak memory (bytes)")
+    plt.title("Memory Analysis: Count-Min Sketch vs Python Dict")
     plt.legend()
     plt.grid(True, which="both", linestyle="--", alpha=0.5)
     plt.tight_layout()
@@ -69,13 +95,19 @@ def plot_scenario(
 
 
 def main() -> None:
-    sizes = [1_000, 10_000, 100_000]
+    # Estrategia final recomendada:
+    # - general memory analysis hasta 100K
+    # - Bloom/CMS sí escalan hasta 1M
+    general_sizes = [1_000, 10_000, 100_000]
+    extended_sizes = [1_000, 10_000, 100_000, 1_000_000]
 
     print("\n=== RUNNING MEMORY ANALYSIS ===")
-    print(f"Sizes: {sizes}")
+    print(f"General sizes (exact structures): {general_sizes}")
+    print(f"Extended sizes (Bloom/CMS): {extended_sizes}")
 
     results = run_memory_analysis(
-        sizes=sizes,
+        general_sizes=general_sizes,
+        extended_sizes=extended_sizes,
         bloom_false_positive_rate=0.01,
         cms_distinct_keys=1000,
         cms_width=2000,
@@ -100,20 +132,8 @@ def main() -> None:
     cms_png = PROJECT_ROOT / "reports" / "figures" / "memory_cms_vs_dict.png"
 
     write_results_csv(csv_output, rows)
-
-    plot_scenario(
-        rows=rows,
-        scenario="membership",
-        output_png=bloom_png,
-        title="Memory Analysis: Bloom Filter vs Python Set",
-    )
-
-    plot_scenario(
-        rows=rows,
-        scenario="frequency_counting",
-        output_png=cms_png,
-        title="Memory Analysis: Count-Min Sketch vs Python Dict",
-    )
+    plot_bloom_vs_set(rows, bloom_png)
+    plot_cms_vs_dict(rows, cms_png)
 
     print(f"\n[OK] CSV saved to: {csv_output}")
     print(f"[OK] Bloom memory chart saved to: {bloom_png}")
